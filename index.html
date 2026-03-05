@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Planner Belajar Ujian</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            text-align: center;
+            margin: 0;
+        }
+
+        h1 {
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            width: 90%;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            background: #4facfe;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00c6ff;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f1f1f1;
+            margin: 8px 0;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-container {
+            background: #ddd;
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 20px;
+            width: 0%;
+            background: #4facfe;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .countdown {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Planner Belajar Ujian</h1>
+
+<div class="container">
+
+    <h3>Tambah Target Belajar</h3>
+    <input type="text" id="taskInput" placeholder="Contoh: Belajar Matematika Bab 1">
+    <button onclick="addTask()">Tambah</button>
+
+    <ul id="taskList"></ul>
+
+    <h3>Progress Belajar</h3>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <p id="progressText">0% selesai</p>
+
+    <h3>Tanggal Ujian</h3>
+    <input type="date" id="examDate">
+    <button onclick="calculateCountdown()">Hitung Mundur</button>
+    <div class="countdown" id="countdownResult"></div>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        let li = document.createElement("li");
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.onchange = () => toggleTask(index);
+
+        let span = document.createElement("span");
+        span.textContent = task.text;
+        if(task.completed) {
+            span.style.textDecoration = "line-through";
+        }
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "X";
+        deleteBtn.style.width = "40px";
+        deleteBtn.onclick = () => deleteTask(index);
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+
+        list.appendChild(li);
+    });
+
+    updateProgress();
+}
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    if(input.value === "") {
+        alert("Isi dulu target belajarnya!");
+        return;
+    }
+
+    tasks.push({text: input.value, completed: false});
+    input.value = "";
+    saveTasks();
+    renderTasks();
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+}
+
+function updateProgress() {
+    let completed = tasks.filter(t => t.completed).length;
+    let total = tasks.length;
+    let percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    document.getElementById("progressBar").style.width = percent + "%";
+    document.getElementById("progressText").textContent = percent + "% selesai";
+}
+
+function calculateCountdown() {
+    let examDate = new Date(document.getElementById("examDate").value);
+    let today = new Date();
+    let timeDiff = examDate - today;
+    let daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+
+    if(daysLeft > 0) {
+        document.getElementById("countdownResult").innerHTML =
+            "Sisa waktu menuju ujian: " + daysLeft + " hari";
+    } else {
+        document.getElementById("countdownResult").innerHTML =
+            "Hari ujian sudah tiba atau sudah lewat!";
+    }
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
